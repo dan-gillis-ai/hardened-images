@@ -1,0 +1,33 @@
+# Generic hardened rebuild of an upstream image.
+#
+# The only change is the distribution's own package upgrades: application code
+# stays exactly as upstream shipped it. That is deliberate — patching app code
+# would be a fork to maintain, while base-image package debt is what most
+# HIGH/CRITICAL findings actually are.
+#
+# The original USER is passed in because a Dockerfile cannot read the base
+# image's config; dropping the user would silently turn a non-root service into
+# a root one.
+ARG BASE
+FROM ${BASE}
+
+ARG ORIGINAL_USER=root
+USER root
+
+RUN set -eux; \
+    if command -v apt-get >/dev/null 2>&1; then \
+        apt-get update; \
+        DEBIAN_FRONTEND=noninteractive apt-get -y upgrade; \
+        apt-get -y clean; \
+        rm -rf /var/lib/apt/lists/*; \
+    elif command -v apk >/dev/null 2>&1; then \
+        apk upgrade --no-cache; \
+    elif command -v dnf >/dev/null 2>&1; then \
+        dnf -y upgrade --refresh; \
+        dnf clean all; \
+    else \
+        echo "no supported package manager in this base image" >&2; exit 1; \
+    fi
+
+# Keep whatever the upstream image specified; empty means root.
+USER ${ORIGINAL_USER}

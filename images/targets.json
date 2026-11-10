@@ -1,0 +1,10 @@
+{
+  "_comment": "Upstream images rebuilt with their distro packages upgraded. Only targets where the rebuild measurably reduces findings; each was verified with a before/after scan.",
+  "targets": [
+    {
+      "name": "uptime-kuma",
+      "upstream": "louislam/uptime-kuma:2.5.9",
+      "reason": "1,215 -> 430 HIGH/CRITICAL (-65%). The other candidates (gotenberg, paperless, nextcloud) cleared 4 findings each because their debt is in the application binary, not the distribution packages."
+    }
+  ]
+}

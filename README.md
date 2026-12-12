@@ -3,7 +3,7 @@
 Upstream container images rebuilt with their **distribution packages upgraded** — application code untouched.
 
 ```console
-$ docker pull ghcr.io/daniel-gillis/hardened-images/uptime-kuma:2.5.9-hardened
+$ docker pull ghcr.io/dan-gillis-ai/hardened-images/uptime-kuma:2.5.9-hardened
 ```
 
 ## Why

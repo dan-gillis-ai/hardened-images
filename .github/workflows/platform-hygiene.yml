@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
+      # The stale action lists PRs through the repository issues endpoint.
+      issues: read
       pull-requests: write
     steps:
       - uses: actions/stale@1e223db275d687790206a7acac4d1a11bd6fe629

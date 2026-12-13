@@ -1,0 +1,48 @@
+# Managed by dan-gillis-ai/platform-gitops — DO NOT EDIT IN PLACE.
+#
+# Copied from dan-gillis-ai/platform-gitops-workflows. The nightly job stages updates for review.
+# Update the pipeline in the library to change the generated copy.
+name: Repository hygiene
+on:
+  schedule:
+    - cron: "19 6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Report proposed stale PR actions without writing"
+        default: true
+        type: boolean
+  workflow_call:
+    inputs:
+      dry-run:
+        default: true
+        type: boolean
+permissions: {}
+concurrency:
+  group: platform-repository-hygiene
+  cancel-in-progress: false
+jobs:
+  stale:
+    name: Triage inactive pull requests
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/stale@1e223db275d687790206a7acac4d1a11bd6fe629
+        with:
+          days-before-issue-stale: -1
+          days-before-issue-close: -1
+          days-before-pr-stale: 45
+          days-before-pr-close: 14
+          stale-pr-label: stale
+          exempt-pr-labels: keep-open,blocked,security,in-progress
+          exempt-all-pr-milestones: true
+          exempt-draft-pr: false
+          stale-pr-message: "This pull request has had no activity for 45 days. Add an update or the keep-open label to keep it in review. Otherwise it will close after another 14 days."
+          close-pr-message: "Closed after the inactivity notice expired. Reopen this pull request when it is ready for review."
+          remove-pr-stale-when-updated: true
+          operations-per-run: 60
+          delete-branch: false
+          debug-only: ${{ github.event_name != 'schedule' && inputs.dry-run != false }}
